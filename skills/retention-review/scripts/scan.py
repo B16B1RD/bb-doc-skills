@@ -42,6 +42,24 @@ match は文から行頭の項目の記号（「・」「1）」「①〜⑳」�
 長さは検査で固定しない）。短い主題の後の読点と、読点のない長い文は拾わない。
 記号表記と同じく弱シグナルだけなので、強シグナルの基準と exit code は変わらない。
 
+「〜を、〜。」の句（wo_comma_phrases）は、style.md の S13 で、見出し・タイトル・リード文・キャッチコピーの「〜を、〜。」と、
+述語を省いて助詞で止める文を拾う弱シグナルで、既定と --profile reference の両方に出す。1 行ずつ見て、form に形を入れる。
+heading は見出しの行（ATX の #・Setext・HTML の <h1>〜<h6> と <title>）の文字に「を、」があるもの。particle は、括弧の外に
+読点があり、句点・感嘆符（。！!）の直前が「に・で・へ・を・と・まで・より」で終わる 40 字以下の文（末尾の字だけを見るので、格助詞でない終わりも拾う）で、見出しは
+行末の句点・感嘆符を除いて見て、括弧の外の読点が 1 つだけのものを拾う（「こと」「あと」「もと」「ひと」「そと」「っと」で
+終わる文は拾わない）。particle は「から」で止めた句を、格助詞と理由の「から」を見分けられないので拾わない（目で見る）。line は、括弧の外の読点が「を、」の 1 つだけで、句点で終わる
+1 文の行のうち、箇条書きの項目でなく、前後の行と段落をつくらない（前後が空行・見出し・箇条書き・引用・表・コードフェンス・
+区切り線・タグで始まる行か文書の端）24 字以下の行。1 つの文は 1 件だけ出し、heading・particle・line の順に形を決める。
+字数は空白と文末の句点・感嘆符を除き、括弧の中を含めて数える。上限は AI が書いた文書・人が書いた文書・このスキル群の本文で較正して決めた
+（述語まで書いた本文の 1 文の段落は最短で 25 字あり、助詞で止めた形は 60 字まで正当な文に当たらなかった）。
+数えない所は読点の多い文にそろえる: コードスパン・コードフェンス・表・`>` の引用行・例示のラベル（「例：」「Before:」など）で
+始まる行・URL と HTML のタグの中。括弧（「」『』（）【】［］〔〕と半角の ( )）の中の「を、」と読点も数えない（悪例として引いた句と
+見分けるため）。コードスパンと URL は「□」1 字に置き換えて見る（コードで終わる文を助詞で止めたと読まない）。リンクは文字だけを、
+太字は印を外して見る。先頭の YAML の frontmatter の閉じの --- は Setext の見出しの下線と読まない（frontmatter の行は本文として見る）。
+match は文から空白を除いた先頭 120 字、text は文の先頭 120 字、line は行番号。述語まで書いた文の、長い目的語の後の読点（S11）は
+拾わないので、段落の中や箇条書きの項目の、述語まで書いた「を、」の短い 1 文と、読点が 2 つ以上ある行の「を、」と、本文の？で終わる句と、2 行に折り返した 1 文は目で見る。
+弱シグナルだけなので、強シグナルの基準と exit code は変わらない。
+
 語の分野（domain_terms）は、style.md の S7 の表にある語（正本・版・鍵・署名・道具・枝・試験）を、単独の名詞の形で
 拾う弱シグナルで、既定と --profile reference の両方に出す。単独の名詞の形は、前がひらがな・「『【（・半角の ( と [・中点・全角のスラッシュ・句点・読点・全角コロンか、行頭（見出し・箇条書き・タスクリストの印・
 引用・`#` のコメントの記号の後を含む）か、表のセルの頭で、
@@ -995,6 +1013,150 @@ def touten_hits(lines):
     return found
 
 
+# --- 「〜を、〜。」の句（S13）-------------------------------------------------
+# tech-write/references/style.md の S13 で、見出し・タイトル・リード文・キャッチコピーの「〜を、〜。」と、述語を省いて
+# 助詞で止める文を拾う弱シグナル。拾う形は 3 つ（form に入れる）:
+#   heading  … 見出しの行（ATX の #・Setext・HTML の <h1>〜<h6> と <title>）の文字に「を、」がある
+#   particle … 括弧の外に読点があり、句点・感嘆符の直前が格助詞で終わる、WO_PARTICLE_LIMIT 字以下の文。見出しは括弧の外の
+#              読点が 1 つだけのものだけ（「ビルド、テスト、リリースまで」のような列挙の見出しに当てないため）
+#   line     … 行の全体が句点で終わる 1 文で、括弧の外の読点が「を、」の 1 つだけの、WO_LINE_LIMIT 字以下の行。箇条書きの項目と、
+#              前後の行と段落をつくる行は見ない（このスキル群の本文のように 1 文ずつ改行した段落の、述語まで書いた文に当てないため）
+# 数えない所は読点の多い文（touten_hits）にそろえる: コードスパン・コードフェンス・表・`>` の引用行・例示のラベルの行・
+# URL と HTML のタグの中。括弧（「」『』（）など）の中の「を、」と読点も数えない（悪例として引いた句と見分けるため）。
+# 字数は、括弧の中を含めた文から空白と文末の記号（。！!）を除いて数える。上限は較正で決めた（docstring）。正当な文にも当たるので、強シグナルにしない。
+
+WO_COMMA = "を、"
+# 「から」は入れない。格助詞の「から」（ここから）と理由の「から」（ありませんから）は直前の字で見分けられないため
+WO_PARTICLE_END = re.compile(r"(?:まで|より|[にでへをと])$")
+# 「と」で終わる名詞・副詞（こと・あと・もっと など）は助詞でないので拾わない
+WO_NOT_PARTICLE = re.compile(r"(?:こと|あと|もと|ひと|そと|っと)$")
+WO_PARTICLE_LIMIT = 40
+WO_LINE_LIMIT = 24
+WO_END = "。！!"
+WO_ATX = re.compile(r"^ {0,3}#{1,6}(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$")
+WO_HTML_HEADING = re.compile(r"<(h[1-6]|title)\b[^<>]*>(.*?)</\1\s*>", re.I)
+WO_LINK = re.compile(r"!?\[([^\]\n]*)\]\([^()\n]*\)")
+WO_EMPHASIS = re.compile(r"\*\*|__")
+WO_ITEM = re.compile(r"^\s*(?:(?:[-*+]|[0-9]+[.)])\s+|(?:・|[0-9０-９]+[）)]|[①-⑳])\s*)(?:\[[ xX]\]\s*)?")
+
+
+def _wo_probe(text):
+    """検査に使う文字。リンクは文字だけにし、HTML のタグと太字の印は外す。コードスパンと URL は「□」1 字に置き換える
+    （文がコードで終わるとき、その前の助詞で止めたと読まないため）。"""
+    probe = WO_LINK.sub(r"\1", PROSE_INLINE_CODE.sub("□", text))
+    probe = TOUTEN_URL.sub("□", NOTATION_HTML_TAG.sub("", probe))
+    return WO_EMPHASIS.sub("", probe).strip()
+
+
+def _wo_sentences(text, heading=False):
+    """text を括弧の外の文末の記号で文に分け、(文, 括弧の外の文字, 文末の記号) を返す。
+    見出しは全体を 1 文とする。括弧の外の文字では、括弧とその中を「□」1 字に置き換える。"""
+    sentences = []
+    chars, outer, depth = [], [], 0
+    for ch in text + "\n":
+        if ch == "\n" or (ch in TOUTEN_END and depth == 0 and not heading):
+            sentence = "".join(chars).strip()
+            if sentence:
+                sentences.append((sentence, "".join(outer).strip(), "" if ch == "\n" else ch))
+            chars, outer, depth = [], [], 0
+            continue
+        chars.append(ch)
+        if ch in TOUTEN_OPEN:
+            if depth == 0:
+                outer.append("□")
+            depth += 1
+        elif ch in TOUTEN_CLOSE and depth > 0:
+            depth -= 1
+        elif depth == 0:
+            outer.append(ch)
+    return sentences
+
+
+def _wo_particle(outer):
+    """outer（文末の記号を除いた、括弧の外の文字）に読点があり、格助詞で終わるか。"""
+    return "、" in outer and bool(WO_PARTICLE_END.search(outer)) and not WO_NOT_PARTICLE.search(outer)
+
+
+def _wo_paragraph_edge(lines, fences, index):
+    """index の行が、隣の行と同じ段落をつくらない行か（文書の端・空行・見出し・箇条書き・引用・コードフェンス・
+    表・区切り線・HTML のタグで始まる行）。"""
+    if index < 0 or index >= len(lines) or fences[index]:
+        return True
+    line = lines[index]
+    return bool(not line.strip() or PARAGRAPH_HEADING.match(line) or PARAGRAPH_LIST.match(line)
+                or re.match(r"^ {0,3}>", line) or TABLE_ROW.match(line) or THEMATIC_BREAK.fullmatch(line)
+                or PARAGRAPH_SETEXT.match(line) or line.lstrip().startswith("<"))
+
+
+def _wo_length(sentence):
+    return len(re.sub(r"\s", "", sentence))
+
+
+def wo_comma_hits(lines, fences):
+    """「〜を、〜。」の句。line は行番号、form は heading・particle・line のどれか、match は文から空白を除いた先頭 120 字、
+    text は文の先頭 120 字。1 つの文は 1 件だけ出す（見出しの形を先に、次に助詞で止めた形を見る）。"""
+    tables = table_marks(lines, fences)
+    frontmatter_end = None
+    if lines and lines[0].strip() == "---":
+        frontmatter_end = next((j for j in range(1, len(lines)) if lines[j].strip() in ("---", "...")), None)
+    found = []
+
+    def hit(i, form, sentence):
+        found.append({
+            "line": i, "form": form,
+            "match": re.sub(r"\s", "", sentence)[:120],
+            "text": sentence[:120],
+            "in_quote_context": False,
+            "severity": "weak",
+        })
+
+    def heading_hit(i, text):
+        probe = _wo_probe(text)
+        if not probe:
+            return
+        _, outer, _ = _wo_sentences(probe, heading=True)[0]
+        if WO_COMMA in outer:
+            hit(i, "heading", probe)
+            return
+        # 見出しの行末の句点・感嘆符は、行末の助詞を見る前と、字数を数える前に、それぞれ除く
+        tail = outer.rstrip(WO_END + " \t")
+        head = probe.rstrip(WO_END + " \t")
+        # 括弧の外の読点が 1 つだけの見出し（「小さな一歩から、大きな変化へ」）。列挙の読点が 2 つ以上ある見出しは拾わない
+        if _wo_particle(tail) and tail.count("、") == 1 and _wo_length(head) <= WO_PARTICLE_LIMIT:
+            hit(i, "particle", probe)
+
+    for index, line in enumerate(lines):
+        i = index + 1
+        if fences[index] or tables[index] or TABLE_ROW.match(line) or is_quotish(line) or not line.strip():
+            continue
+        atx = WO_ATX.match(line)
+        if atx:
+            heading_hit(i, atx.group(1) or "")
+            continue
+        following = lines[index + 1] if index + 1 < len(lines) else ""
+        if (PARAGRAPH_SETEXT.match(following) and not fences[index + 1] and index + 1 != frontmatter_end
+                and not PARAGRAPH_LIST.match(line) and not PARAGRAPH_SETEXT.match(line)
+                and not HTML_BLOCK_OPENING.match(line)):
+            heading_hit(i, line)
+            continue
+        for m in WO_HTML_HEADING.finditer(line):
+            heading_hit(i, m.group(2))
+        rest = WO_HTML_HEADING.sub(" ", line)
+        item = WO_ITEM.match(rest)
+        probe = _wo_probe(rest[item.end() if item else 0:])
+        sentences = _wo_sentences(probe)
+        # 1 文の行は、箇条書きの項目でなく、前後の行と段落をつくらない行（リード文・キャッチコピーの置き方）だけを見る
+        alone = (not item and _wo_paragraph_edge(lines, fences, index - 1)
+                 and _wo_paragraph_edge(lines, fences, index + 1))
+        for sentence, outer, end in sentences:
+            if end and end in WO_END and _wo_particle(outer) and _wo_length(sentence) <= WO_PARTICLE_LIMIT:
+                hit(i, "particle", sentence)
+            elif (alone and len(sentences) == 1 and end == "。" and WO_COMMA in outer and outer.count("、") == 1
+                  and _wo_length(sentence) <= WO_LINE_LIMIT):
+                hit(i, "line", sentence)
+    return found
+
+
 LIST_ITEM = re.compile(r"^\s*(?:[-*+]|[0-9]+[.)])\s+")
 LABEL_TAIL = re.compile(r"\s*(?:[:：]|$)")
 LABEL_PERIOD_INSIDE = re.compile(r"。(?:\*\*|__)$")
@@ -1391,6 +1553,7 @@ def scan(text: str, profile=None, paragraphs_unmeasured=None, paragraphs_source=
             "principle_7_bold_emphasis": bold_hits,
             "symbol_notation": symbol_hits(lines),
             "touten_heavy_sentences": touten_hits(lines),
+            "wo_comma_phrases": wo_comma_hits(lines, fences),
             "domain_terms": domain_term_hits(lines, fences),
             **notation,
             "llm_phrasing": hits_of(LLM_PHRASES, "llm_phrasing"),
@@ -1423,6 +1586,7 @@ def scan(text: str, profile=None, paragraphs_unmeasured=None, paragraphs_source=
         ),
         "symbol_notation": symbol_hits(lines),
         "touten_heavy_sentences": touten_hits(lines),
+        "wo_comma_phrases": wo_comma_hits(lines, fences),
         "domain_terms": domain_term_hits(lines, fences),
         **notation,
         "llm_phrasing": hits_of(LLM_PHRASES, "llm_phrasing"),
@@ -1446,6 +1610,7 @@ FINDING_KEYS = [
     "principle_8_recall_markers",
     "symbol_notation",
     "touten_heavy_sentences",
+    "wo_comma_phrases",
     "domain_terms",
     "long_vowel_omissions",
     "url_followed_by_ja",
@@ -1464,6 +1629,7 @@ REFERENCE_FINDING_KEYS = [
     "principle_7_bold_emphasis",
     "symbol_notation",
     "touten_heavy_sentences",
+    "wo_comma_phrases",
     "domain_terms",
     "long_vowel_omissions",
     "url_followed_by_ja",
@@ -1481,7 +1647,7 @@ PROFILE_FINDING_KEYS = {None: FINDING_KEYS, "reference": REFERENCE_FINDING_KEYS}
 # 古いバージョンの scan.py で作ったことだけが原因だと断定できる。
 BASELINE_ADDED_KEYS = frozenset({
     "principle_6_style_register", "symbol_notation", "llm_phrasing", "translated_metaphors",
-    "touten_heavy_sentences", "domain_terms",
+    "touten_heavy_sentences", "wo_comma_phrases", "domain_terms",
     "long_vowel_omissions", "url_followed_by_ja", "ja_alnum_spacing", "fullwidth_spaces", "kanji_numeral_counters",
 })
 
@@ -1687,6 +1853,18 @@ def _append_symbol_detail(out, hits):
     out.append("")
 
 
+WO_COMMA_FORMS = {"heading": "見出しの「を、」", "particle": "助詞で止めた文", "line": "「を、」の短い 1 文の行"}
+
+
+def _append_wo_comma_detail(out, hits):
+    if not hits:
+        return
+    out.append(f"--- 「〜を、〜。」の句 ({_count_label(hits)}) ---")
+    for h in hits:
+        out.append(f"  L{h['line']}: [弱] {WO_COMMA_FORMS[h['form']]}  |  {h['text']}")
+    out.append("")
+
+
 def _append_domain_detail(out, hits):
     if not hits:
         return
@@ -1761,7 +1939,7 @@ def summarize(result):
     out = []
     out.append("=== 定着レビューの機械スキャン ===")
     out.append("(注意: 以下はシグナルであって判定ではない。引用悪例の中のヒットは違反ではない。")
-    out.append(" [弱] は実測で正当用法を確認した語・予防的に暫定指定した語・記号表記・読点の多い文・語の分野・表記（長音・URL・英数字と日本語の間・全角文字どうしの間・数えるときの漢数字）・通常段落の長さ。違反断定でなく文脈判断)")
+    out.append(" [弱] は実測で正当用法を確認した語・予防的に暫定指定した語・記号表記・読点の多い文・「〜を、〜。」の句・語の分野・表記（長音・URL・英数字と日本語の間・全角文字どうしの間・数えるときの漢数字）・通常段落の長さ。違反断定でなく文脈判断)")
     out.append("")
     out.append(f"太字などの強調      : {len(r['principle_7_bold_emphasis'])} か所  (原則 7: 2 か所以上で違反疑い)")
     out.append(f"前置きフィラー      : {_count_label(r['principle_1_fillers'])}    (原則 1)")
@@ -1774,6 +1952,7 @@ def summarize(result):
     out.append(f"想起テストシグナル  : {'有' if has_recall else '無'}     (原則 8)")
     out.append(f"記号表記            : {_count_label(r['symbol_notation'])}    (記号の字形。S9)")
     out.append(f"読点の多い文        : {_count_label(r['touten_heavy_sentences'])}    (1 文に読点 3 つ以上。S11)")
+    out.append(f"「〜を、〜。」の句  : {_count_label(r['wo_comma_phrases'])}    (見出しの「を、」・助詞で止めた文。S13)")
     out.append(f"語の分野            : {_count_label(r['domain_terms'])}    (S7 の表の語。表に無い語は目視)")
     out.append(f"長音の抜け          : {_count_label(r['long_vowel_omissions'])}    (S12 の表の語の末尾の長音)")
     out.append(f"URL の直後の日本語  : {_count_label(r['url_followed_by_ja'])}    (リンク先に日本語が入る。S12)")
@@ -1807,6 +1986,7 @@ def summarize(result):
         out.append("")
     _append_symbol_detail(out, r["symbol_notation"])
     _append_touten_detail(out, r["touten_heavy_sentences"])
+    _append_wo_comma_detail(out, r["wo_comma_phrases"])
     _append_domain_detail(out, r["domain_terms"])
     _append_notation_detail(out, r)
     _append_weak_phrase_detail(out, r)
@@ -1819,7 +1999,7 @@ def summarize_reference(result):
     out = []
     out.append("=== 参照文書の機械スキャン（--profile reference）===")
     out.append("(注意: 以下はシグナルであって判定ではない。引用例の中のヒットは違反ではない。")
-    out.append(" [弱] は実測で正当用法を確認した語・予防的に暫定指定した語・記号表記・読点の多い文・語の分野・表記（長音・URL・英数字と日本語の間・全角文字どうしの間・数えるときの漢数字）・通常段落の長さ。違反断定でなく文脈判断。")
+    out.append(" [弱] は実測で正当用法を確認した語・予防的に暫定指定した語・記号表記・読点の多い文・「〜を、〜。」の句・語の分野・表記（長音・URL・英数字と日本語の間・全角文字どうしの間・数えるときの漢数字）・通常段落の長さ。違反断定でなく文脈判断。")
     out.append(" 手順の「〜してください」と箇条書き先頭のラベルの太字は数えない)")
     out.append("")
     sections = [
@@ -1835,6 +2015,7 @@ def summarize_reference(result):
     out.append(f"数字の密度: {s['numeric_per_1000_chars']} 個/1000 字 (数字トークン {s['numeric_tokens']})")
     out.append(f"記号表記: {_count_label(r['symbol_notation'])}    (S9)")
     out.append(f"読点の多い文: {_count_label(r['touten_heavy_sentences'])}    (S11)")
+    out.append(f"「〜を、〜。」の句: {_count_label(r['wo_comma_phrases'])}    (S13)")
     out.append(f"語の分野: {_count_label(r['domain_terms'])}    (S7 の表の語。表に無い語は目視)")
     out.append(f"長音の抜け: {_count_label(r['long_vowel_omissions'])}    (S12 の表の語の末尾の長音)")
     out.append(f"URL の直後の日本語: {_count_label(r['url_followed_by_ja'])}    (リンク先に日本語が入る。S12)")
@@ -1857,6 +2038,7 @@ def summarize_reference(result):
         out.append("")
     _append_symbol_detail(out, r["symbol_notation"])
     _append_touten_detail(out, r["touten_heavy_sentences"])
+    _append_wo_comma_detail(out, r["wo_comma_phrases"])
     _append_domain_detail(out, r["domain_terms"])
     _append_notation_detail(out, r)
     _append_weak_phrase_detail(out, r)

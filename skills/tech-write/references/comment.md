@@ -82,7 +82,7 @@ commit SHA 付きの permalink など）を添える。規則は `research-repor
    C7 の図を置く箇所があれば、`references/github-figure.md` に従って
    SVG を描き、描画して確かめる。
 5. style.md で走査する（コメントでは前置きフィラーと過剰ヘッジが特に出やすい）。日本語の敬体／常体は
-   S8 に、記号は S9 に、表記は S12 に従う。
+   S8 に、記号は S9 に、表記は S12 に従う。見出しは S13 に従う。
 
 ## レビューチェックリスト（tech-review 用）
 
@@ -96,3 +96,4 @@ commit SHA 付きの permalink など）を添える。規則は `research-repor
 - [ ] style.md S8: 日本語コメントの敬体／常体が規定どおりか
 - [ ] style.md S9: 日本語コメントの記号が規定どおりか
 - [ ] style.md S12: 日本語コメントの表記が規定どおりか
+- [ ] style.md S13: 日本語コメントの見出しが規定どおりか
