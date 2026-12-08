@@ -1,6 +1,6 @@
 # bb-doc-skills
 
-Claude Code で使う、日本語の執筆・レビュー・図解と、書いた文書への朱入れの 6 スキルです。
+Claude Code・Codex CLI・Grok Build・Antigravity CLI で使える、日本語の執筆・レビュー・図解と、書いた文書への朱入れの 6 スキルです。
 
 紹介動画（56 秒）です。`redpen` を除く 5 つのスキルを、公開版を入れた Claude Code で実際に動かして録りました（`redpen` を足す前に録った動画です）。作業の部分は早送りです。
 
@@ -17,13 +17,17 @@ https://github.com/user-attachments/assets/96a6f9f3-4dbb-4fa6-b1c6-c713486cf6e4
 | `explain` | 図・裏取りの状態・比喩の限界を持つローカル HTML で題材を説明する |
 | `redpen` | 上の 3 つの書くスキルが書いた文書をブラウザーで開き、直してほしい箇所に朱（コメント）を付けてもらう。朱は、その文書を書いたスキルの検査を通して直す |
 
-スキルの指示と文体検査は日本語です。6 スキル、共有 references、[文書設計の規範](memorable-doc-principles.md)をまとめて配布します。
+スキルの指示と文体検査は日本語です。6 スキル、共有 references、[文書設計の規範](memorable-doc-principles.md)をまとめて 1 つのプラグインとして配布します。
 
 スキルが書く日本語の文書の表記は、『JTF日本語標準スタイルガイド（翻訳用）第4.0版』に沿います。JTF の決めと逆にするのは、全角と半角の間のスペース（「README を書く」「32 件」）だけです。JTF は入れない形で、このスキル群は入れる形を選んでいます。「スペースを入れないで」のように指示すれば別の書き方にでき、既存の文書への追記ではその文書の書き方を継ぎます。
 
 ## 導入
 
-shell から user scope へ導入します。
+使う CLI の節のコマンドを shell で実行します。共有 references とスキャナーを使うため、6 スキルはまとめて入れます。
+
+### Claude Code
+
+user scope へ導入します。プラグインの管理方法は[公式の案内](https://code.claude.com/docs/en/discover-plugins)を参照してください。
 
 ```sh
 claude plugin marketplace add B16B1RD/bb-doc-skills
@@ -31,7 +35,80 @@ claude plugin install bb-doc-skills@bb-doc-skills-marketplace --scope user
 claude plugin list
 ```
 
-導入後に新しいセッションを開始し、プラグイン名を付けて呼び出します。
+### Codex CLI
+
+1 行目で marketplace を登録します。2 行目で、その marketplace からプラグインを入れます。
+
+```sh
+codex plugin marketplace add B16B1RD/bb-doc-skills
+codex plugin add bb-doc-skills@bb-doc-skills-marketplace
+codex plugin list
+```
+
+### Grok Build
+
+`--trust` は、確認のプロンプトを出さずにプラグインを信頼して入れる指定です。
+
+```sh
+grok plugin install B16B1RD/bb-doc-skills --trust
+grok plugin list
+```
+
+### Antigravity CLI
+
+```sh
+agy plugin install https://github.com/B16B1RD/bb-doc-skills
+agy plugin list
+```
+
+### 確かめた環境
+
+2026 年 12 月 9 日に WSL2 の Ubuntu で、公開版 0.24.0 と、公開前の候補を使って確かめました。候補には、確かめるために 0.24.1 のバージョン番号を付けました。公開するときのバージョン番号は、CHANGELOG で決まります。
+
+| CLI | バージョン | モデル |
+|---|---|---|
+| Claude Code | 2.1.339 | claude-sonnet-5-5（`explain` では claude-haiku-5-5 も使われました） |
+| Codex CLI | 0.174.0 | 不明（実行の出力にモデルが出ませんでした） |
+| Grok Build | 1.0.108 | grok-4.7-build |
+| Antigravity CLI | 1.5.26 | 非対話の実行では不明。対話のセッションでは「Gemini 4 Neon (High)」と表示されました |
+
+0.24.1 の候補で、5 つのスキルを動かした結果です。「届いた」は、そのスキルが納品まで進んだことを表します。
+
+| スキル | Claude Code | Codex CLI | Grok Build | Antigravity CLI |
+|---|---|---|---|---|
+| `tech-write` | 届いた | 届いた | 届いた | 届いた |
+| `retention-write` | 届いた | 届いた | 届いた | 届いた |
+| `explain` | 届いた | 届いた | 届いた（裏取りの 5 件はすべて未確認） | 届いた |
+| `retention-review` | 届いた | 届いた | 届いた | 届いた |
+| `redpen` | サーバーが起動し、ページが返った | サーバーを起動できず、サーバーなしで開く HTML を示した | サーバーが起動し、ページが返った | 対話のセッションでは、ページに届かず、サーバーなしで開く HTML を示した |
+| `tech-review` | 動かしていない | 動かしていない | 動かしていない | 動かしていない |
+
+- 実行の形：Antigravity CLI の `redpen` のほかは、非対話の実行（`claude -p`・`codex exec -s workspace-write`・`grok -p`・`agy -p`）です。対話のセッションで動かしたのは、Antigravity CLI の `redpen` だけです。`agy -p` の `redpen` は URL を出しましたが、実行の終わりでサーバーも止まりました。
+- Grok Build の `explain`：1 回目は、確かめるときに決めた 25 分の上限に達しました。2 回目は、上限を 50 分にして 18 分 39 秒で納品しました。どちらの回も、裏取りのサブエージェントの起動を拒まれました。
+- Claude Code の `explain`：ファイルの編集（Edit）を許可していない回は、修正の段で許可を待って止まりました。許可した回で納品しました。
+- GitHub からの導入：公開版 0.24.0 は、Claude Code・Grok Build・Antigravity CLI に入りました。Codex CLI では `codex plugin add` が「plugin `bb-doc-skills` was not found」で失敗しました。この失敗は、候補で直しました。0.24.1 の候補は、手元のディレクトリからも 4 つの CLI に入り、4 つとも 6 スキルが一覧に出ました。
+- 導入・更新・撤去を続けて流した確かめ方：Claude Code・Grok Build・Antigravity CLI では、0.24.0 を GitHub から入れた後に、「更新」と「失敗時に戻す」を書いてある順に流しました。Codex CLI には 0.24.0 が入らないので、公開後の形から 0.24.1 の候補を入れた後に、同じ 2 つの節を流しました。更新の先は、公開の履歴に 0.24.1 の候補を積んだリポジトリです。git の `insteadOf` で GitHub の URL をそのリポジトリに向けて、公開後の形を再現しました。
+- 更新の結果：Claude Code は 0.24.0 から 0.24.1 に上がりました。Codex CLI は、公開後の形から入れた 0.24.1 が、テスト用にバージョンだけを上げた 0.24.2 に替わりました。Grok Build は `updated (<前の commit> → <新しい commit>)` と出て、`grok plugin details` が v0.24.1 を表示しました。Antigravity CLI は `replaced existing installation` と出て、0.24.1 になりました。
+- 撤去の結果：4 つの CLI とも、撤去の後の一覧から bb-doc-skills が消えました。
+- 確かめていないこと：
+  - `tech-review` の実行。
+  - 更新と撤去の後に、新しいセッションでスキルを動かすこと。
+  - ブラウザーで朱を付ける操作と、`<文書>.review.json` への保存。MDX の文書を `redpen` で開くこと。
+  - Claude Code のサンドボックスの中で `redpen` が開けないときの案内。Claude Code の user scope のほかの scope に入れた場合の撤去。
+  - macOS と、WSL2 でない Linux。
+
+## 呼び出し方
+
+導入後に新しいセッションを開始し、スキル名で呼び出します。呼び出しの形は CLI ごとに違います。
+
+| CLI | 呼び出しの形 |
+|---|---|
+| Claude Code | `/bb-doc-skills:<スキル名>` |
+| Codex CLI | `$bb-doc-skills:<スキル名>` |
+| Grok Build | `/<スキル名>` |
+| Antigravity CLI | `/<スキル名>` |
+
+次の例は Claude Code の形です。ほかの CLI では、行の先頭の `/bb-doc-skills:` を上の表の形に置き換えます（Codex CLI なら `$bb-doc-skills:retention-write`、Grok Build と Antigravity CLI なら `/retention-write`）。
 
 ```text
 /bb-doc-skills:retention-write この事実と決めたいことを基に提案書を書いて。
@@ -42,11 +119,15 @@ claude plugin list
 /bb-doc-skills:redpen proposal.md をブラウザーで開いて、直してほしい所に朱を付けたい。
 ```
 
-依頼には、元の資料・想定読者・保存先も添えてください。共有 references とスキャナーを使うため、6 スキルはまとめて配置します。プラグインの管理方法は[公式の案内](https://code.claude.com/docs/en/discover-plugins)を参照してください。
+依頼には、元の資料・想定読者・保存先も添えてください。
 
 ## 更新
 
-公開された新しいバージョンを使うときは、marketplace の情報を更新してから同じ user scope の plugin を更新します。インストール済みファイルを直接編集しません。
+公開された新しいバージョンを使うときは、使う CLI の節のコマンドを実行します。インストール済みのファイルを直接編集しません。
+
+### Claude Code
+
+marketplace の情報を更新してから、同じ user scope の plugin を更新します。
 
 ```sh
 claude plugin marketplace update bb-doc-skills-marketplace
@@ -54,11 +135,47 @@ claude plugin update bb-doc-skills@bb-doc-skills-marketplace --scope user
 claude plugin list
 ```
 
+### Codex CLI
+
+1 行目で marketplace の情報を更新します。2 行目で plugin をもう一度入れます。新しいバージョンが出ていれば、入っている plugin がそのバージョンに替わります。
+
+```sh
+codex plugin marketplace upgrade bb-doc-skills-marketplace
+codex plugin add bb-doc-skills@bb-doc-skills-marketplace
+codex plugin list
+```
+
+### Grok Build
+
+`grok plugin update` は、GitHub から入れた plugin に、公開リポジトリの新しい commit を取り込みます。確かめた回では `updated (<前の commit> → <新しい commit>)` と出ました。`grok plugin list` はバージョンを表示しないので、`grok plugin details` で確かめます。
+
+```sh
+grok plugin update bb-doc-skills
+grok plugin details bb-doc-skills
+```
+
+### Antigravity CLI
+
+導入と同じコマンドをもう一度実行すると、入っている plugin が置き換わります。出力の行に `replaced existing installation` が付きます。
+
+```sh
+agy plugin install https://github.com/B16B1RD/bb-doc-skills
+agy plugin list
+```
+
+### 更新を確かめる
+
 更新後は新しいセッションで、表示されたバージョンが新しいバージョンへ変わり、6 スキルの認識と規範・共有資料の読み取りが継続していることを確認します。バージョンが変わらない、更新が失敗する、参照に失敗する場合は成功とせず、失敗内容を控えます。使い続けられない場合は、次の「失敗時に戻す」で撤去します。
+
+4 つの CLI で新しいバージョンへ替わったことと、その確かめ方は、「導入」の「確かめた環境」に書きました。
 
 ## 失敗時に戻す
 
-この手順で導入した user scope の公開版を無効化してから撤去します。ほかの scope の設定・無関係な plugin は変更しません。別 scope に同 plugin がある場合は、実際の登録を確認してから判断します。
+この手順で入れた公開版を撤去します。無関係な plugin は変更しません。撤去の後、新しいセッションで 6 スキルが使えないことを確認します。
+
+### Claude Code
+
+この手順で導入した user scope の公開版を無効化してから撤去します。コマンドは `--scope user` だけを指定します。別 scope に同 plugin がある場合は、実際の登録を確認してから判断します（別 scope に入れた場合の動きは確かめていません）。
 
 ```sh
 claude plugin disable bb-doc-skills@bb-doc-skills-marketplace --scope user
@@ -66,21 +183,58 @@ claude plugin uninstall bb-doc-skills@bb-doc-skills-marketplace --scope user
 claude plugin list
 ```
 
-新しいセッションで、同 plugin が有効でないことを確認します。
+### Codex CLI
+
+1 行目で plugin を撤去します。2 行目で marketplace の登録を消します。
+
+```sh
+codex plugin remove bb-doc-skills@bb-doc-skills-marketplace
+codex plugin marketplace remove bb-doc-skills-marketplace
+codex plugin marketplace list
+```
+
+### Grok Build
+
+Claude Code にも入れていると、撤去の後も、Claude Code に入れた 6 スキルが Grok Build に出ます（「CLI ごとの違い」の Grok Build の行）。
+
+```sh
+grok plugin uninstall bb-doc-skills
+grok plugin list
+```
+
+### Antigravity CLI
+
+```sh
+agy plugin uninstall bb-doc-skills
+agy plugin list
+```
 
 ## 前提と動作
 
 日本語文体のスキャナーは `python3` と Python 標準ライブラリだけで動き、追加の Python パッケージは不要です。
 
-Claude Code がプラグインと指定資料を読み、shell ツールで `python3` の検査を実行し、指定された成果物を利用者の作業領域へ保存できる権限が必要です。文書のレビューではスキャナーの出力をシグナルとして使い、文脈に照らした判断はモデルが行います。独立した読み手の Agent を使う場合もあります。ツールの利用許可は、利用者の Claude Code の設定に従います。
+使う CLI がプラグインと指定資料を読み、shell のツールで `python3` の検査を実行し、指定された成果物を利用者の作業領域へ保存できる権限が必要です。文書のレビューではスキャナーの出力をシグナルとして使い、文脈に照らした判断はモデルが行います。独立した読み手として、新しい文脈のサブエージェントを使う場合もあります。ツールの利用許可は、利用者の CLI の設定に従います。
 
-`explain` は、草稿と独立した Agent と検索・取得のツールで事実を裏取りしてから HTML を作ります。Context7 は利用できる場合のライブラリ文書の取得手段で、必須ではありません。使えない場合は Web の検索・取得へ進みます。このプラグインは MCP server の導入や認証情報の提供を行いません。ツールが使えない場合や確認がつかない事実は、未検証として報告し、検証済みにはしません。納品前には読みやすさも点検します。日本語のページはスキャナーにかけ、どのページも独立した読み手の Agent に読ませます。
+`explain` は、草稿と独立したサブエージェントと検索・取得のツールで事実を裏取りしてから HTML を作ります。Context7 は利用できる場合のライブラリ文書の取得手段で、必須ではありません。使えない場合は Web の検索・取得へ進みます。このプラグインは MCP server の導入や認証情報の提供を行いません。ツールが使えない場合や確認がつかない事実は、未検証として報告し、検証済みにはしません。納品前には読みやすさも点検します。日本語のページはスキャナーにかけ、どのページも独立した読み手のサブエージェントに読ませます。
 
-HTML は利用者の作業領域または指定された場所へ保存します。`explain` の既定はカレントディレクトリの `explain-<slug>.html` です。「Artifact で」と明示した場合は、そのツールがある環境に限って Artifact 公開も行います。Artifact は Claude Code の標準的な必須機能ではなく、使えなければローカル保存だけを行い、未公開と報告します。ブラウザーによる目視確認も使えるツールに依存し、ソースだけで確認した場合はその旨を報告します。
+HTML は利用者の作業領域または指定された場所へ保存します。`explain` の既定はカレントディレクトリの `explain-<slug>.html` です。「Artifact で」と明示した場合は、そのツールがある環境に限って Artifact 公開も行います。Artifact は Claude Code でも必須の機能ではありません。使えなければローカル保存だけを行い、未公開と報告します。ブラウザーによる目視確認も使えるツールに依存し、ソースだけで確認した場合はその旨を報告します。
 
-`redpen` は、文書を表示するローカルのサーバーを `python3` で起動します。サーバーは 127.0.0.1 だけで待ち受け、利用者がブラウザーで開いて朱を付けます。朱は文書の隣の `<文書>.review.json` に保存します。MDX などのビルドしないと描けない文書では、そのプロジェクトの開発用サーバーなどを起動し、redpen がそのサーバー（127.0.0.1・localhost・[::1] だけ）からページを取り寄せて表示します。Claude Code のサンドボックスを有効にしている Linux・WSL2 では、サンドボックスの中のサーバーにブラウザーから届きません。その場合は、サーバーなしで開ける HTML を書き出す方法か、利用者が設定の `sandbox.excludedCommands` に 1 行を足してサーバーをサンドボックスの外で動かす方法を案内します。
+`redpen` は、文書を表示するローカルのサーバーを `python3` で起動します。サーバーは 127.0.0.1 だけで待ち受け、利用者がブラウザーで開いて朱を付けます。朱は文書の隣の `<文書>.review.json` に保存します。MDX などのビルドしないと描けない文書では、そのプロジェクトの開発用サーバーなどを起動し、redpen がそのサーバー（127.0.0.1・localhost・[::1] だけ）からページを取り寄せて表示します。CLI のサンドボックスの中では、サーバーを起動できないか、起動したサーバーにブラウザーから届かないことがあります。その場合は、サーバーなしで開ける HTML を書き出す方法を案内します。Claude Code では、利用者が設定の `sandbox.excludedCommands` に 1 行を足してサーバーをサンドボックスの外で動かす方法も案内します。非対話の実行（`agy -p` など）では、実行が終わるとサーバーも止まることがあります。`redpen` は対話のセッションで使ってください。
 
 事実の正しさや長期記憶への定着を保証するものではありません。生成した文書と裏取りの結果を確認してから使ってください。記憶研究は設計上の参考であり、その効果を AI 生成文書で実証したものではありません。
+
+### CLI ごとの違い
+
+CLI ごとに、次の動きが違います。確かめた結果は、「導入」の「確かめた環境」の日付とバージョンのものです。
+
+| CLI | 違う動き | 利用者がすること |
+|---|---|---|
+| 4 つの CLI | Artifact のツールは、Grok Build と Antigravity CLI のツールの一覧にありませんでした。Claude Code でも、確かめた設定（OAuth トークンでログインした使い捨ての設定）の一覧にありませんでした。Codex CLI はツールの一覧を出さず、モデルは無いと答えました。 | Artifact で公開できるのは、そのツールがある環境だけです。無いときは、`explain` がローカルに保存した HTML を使います。 |
+| Codex CLI | サンドボックス（`-s workspace-write`）では、`redpen` がサーバーを起動できません。redpen.py は `redpen: ERROR: ポート 0 で待ち受けられません: [Errno 1] Operation not permitted` の行で終わります。`redpen` は、サーバーなしで開く HTML を書き出し、その場所と開き方を伝えます。 | 書き出された HTML を、文書と同じフォルダーに置いたままブラウザーで開きます。 |
+| Grok Build | 独立した読み手と裏取りのサブエージェントの起動を、Grok Build の自動の許可判定（Auto mode）が拒むことがあります。拒まれると、スキルはその点検を「未実施」と、裏取りを「未確認」と報告します。確かめた日には、早い時刻の実行で同じ起動が通り、後の時刻の実行では 9 回とも拒まれました。 | 報告に「未実施」の点検や「未確認」の事実があれば、それは済んでいないものとして扱います。 |
+| Grok Build | 互換の読み込みを切っていなければ、ホームディレクトリの下の `.claude` に Claude Code で入れたプラグインも読み込みます（`grok inspect` で `[claude]` が付きます）。`CLAUDE_CONFIG_DIR` でホームディレクトリの外に置いた設定のプラグインは読みませんでした。Grok Build にも入れると、6 スキルは Grok Build に入れた側だけが出て、重複しませんでした。 | Grok Build で、Grok Build に入れたバージョンを使いたいときは、Grok Build にも入れます。 |
+| Antigravity CLI | `redpen` のサーバーには、対話のセッションでも手元から届きませんでした（Antigravity CLI がサーバーを別の network namespace で動かしました）。サンドボックスで動かした回では、Web の取得のツールがありませんでした。 | `redpen` で開けないときは、開けないと伝えます。`redpen` がサーバーなしで開く HTML を書き出します。`explain` が未検証と報告した出典は、自分で開いて確かめます。 |
+| Codex CLI・Grok Build・Antigravity CLI | `explain` が frontmatter の `allowed-tools` に書いたツールの許可を使いません（試しのスキルで、許可に無いシェルが動きました）。 | ツールの利用許可は、CLI の設定で決めます。 |
 
 ## 謝辞
 
@@ -117,4 +271,4 @@ skill-creator・Defuddle は開発と評価のツールとしての謝辞です�
 
 [MIT](LICENSE)。バージョンごとの変更は[変更履歴](CHANGELOG.md)を参照してください。
 
-独立したプロジェクトであり、Anthropic の公式製品ではなく、公認・提携を示すものでもありません。製品名は対応環境や参照資料を示すために記載しています。
+独立したプロジェクトであり、対応する CLI を提供する各社の公式製品ではなく、公認・提携を示すものでもありません。製品名は対応環境や参照資料を示すために記載しています。
