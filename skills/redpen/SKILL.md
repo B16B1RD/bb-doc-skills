@@ -114,7 +114,7 @@ python3 -c 'from pathlib import Path; import sys; a = sys.argv[1]; a or sys.exit
    - tech-write・retention-write が HTML で納品した文書：朱は HTML の箇所を指すが、隣の原稿
      （HTML と同じ名前で拡張子が `.md` のファイル）の対応する箇所を直し、そのスキルの HTML 化の手順で HTML を作り直す。
      HTML の本文を直接書き換えない（セルフチェックを通らない文が残るため）。原稿が無ければ直さず、原稿が無いことを伝える
-   - 朱を Markdown 原稿に付けていて、隣に同じ名前の HTML があるとき：原稿を直した後、そのスキルの HTML 化の手順で HTML も作り直す
+   - 朱を付けた Markdown 原稿の隣に同じ名前の HTML があるとき：原稿を直した後、そのスキルの HTML 化の手順で HTML も作り直す
    - explain のページ：explain の手順 2〜7 をやり直す。書き直すのは朱が触れる箇所と、その箇所が使う事実リストの行に限る。
      手順 6 の検査と点検は朱の箇所に限らず、explain が決めている対象に掛ける。朱の外で見つかった指摘（検査の該当と、
      読み手の観測）は、tech-write の SKILL.md が「範囲を限った書き直し」の範囲の外について決めているとおりに扱い、

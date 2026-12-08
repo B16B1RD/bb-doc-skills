@@ -99,6 +99,7 @@ HTML は利用者の作業領域または指定された場所へ保存します
 | [Archify](https://github.com/tt-a1i/archify) — tt-a1i | laiso の比較記事を介した、題材に合う分岐・状態遷移・往復の図を選ぶ発想。出典を読者が開けるリンクにすること、例の値を例と示すこと、計算で出した値を計算し直すこと、公開するページにローカルのパスを残さないこと。 |
 | [Writes and Write-Nots](https://paulgraham.com/writes.html) — Paul Graham | 文体を整える前に、書き手の決定と主張を確定する設計。 |
 | [Diátaxis](https://diataxis.fr/) — Daniele Procida and contributors | 読者の目的に応じて技術文書の原則を選ぶ設計。四象限をそのまま実装したものではない。 |
+| [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/) — ASD Simplified Technical English Maintenance Group | tech-write・tech-review が英語の文書に掛ける文の規則（S14）。1 文 1 操作・語数の目安・能動態など文の書き方の規則を、ソフトウェアの文書に合わせて抜き出して言い換えたもの。承認語の辞書は取り入れていない。 |
 | [rite workflow](https://github.com/B16B1RD/cc-rite-workflow) — B16B1RD and contributors | 共有 references、独立した読み手、裏取りの判定区分。 |
 | [Memory and comprehension of narrative versus expository texts: A meta-analysis](https://doi.org/10.3758/s13423-020-01853-1) — Raymond A. Mar et al. | 規範の因果の物語による構成。 |
 | [Test-Enhanced Learning](https://doi.org/10.1111/j.1467-9280.2006.01693.x) — Henry L. Roediger III and Jeffrey D. Karpicke | 規範と retention 系の想起を伴う読了チェック。 |
@@ -110,7 +111,7 @@ HTML は利用者の作業領域または指定された場所へ保存します
 | [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) — Anthropic | 初期 4 スキルの作成・試走・改善。 |
 | [Defuddle](https://github.com/kepano/defuddle) — kepano and contributors | 評価資料の Web 本文抽出。 |
 
-skill-creator・Defuddle は開発と評価のツールとしての謝辞です。natural-japanese も含め、どれも実行時の依存ではありません。JTF のスタイルガイドは表記の規則の出典で、実行時に読む資料でもツールでもありません。[文書設計の規範](memorable-doc-principles.md)には、このほかの研究出典も残しています。
+skill-creator・Defuddle は開発と評価のツールとしての謝辞です。natural-japanese も含め、どれも実行時の依存ではありません。JTF のスタイルガイドは表記の規則の出典で、ASD-STE100 は英語の文の規則の出典です。どちらも実行時に読む資料でもツールでもありません。[文書設計の規範](memorable-doc-principles.md)には、このほかの研究出典も残しています。
 
 ## ライセンス
 
