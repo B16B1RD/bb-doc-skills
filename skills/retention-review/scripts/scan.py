@@ -45,7 +45,7 @@ match は文から行頭の項目の記号（「・」「1）」「①〜⑳」�
 読点で割った短い句（wo_comma_phrases。キーの名前は「〜を、〜。」の句だったころのまま）は、style.md の S13 で、見出しを読点で
 2 つの句に割る形と、リード文・キャッチコピーの「〜を、〜。」と、述語を省いて助詞で止める文を拾う弱シグナルで、既定と
 --profile reference の両方に出す。表示の名前は「読点で割った短い句」。1 行ずつ見て、form に形を入れる。
-heading は見出しの行（ATX の #・Setext・HTML の <h1>〜<h6> と <title>）の、括弧（引用符 “ ” を含む）・コード・URL の外の文字に
+heading は見出しの行（ATX の #・Setext・HTML の <h1>〜<h6> と <title>・先頭の frontmatter の最上位の title: の値。値を囲む引用符は外す）の、括弧（引用符 “ ” を含む）・コード・URL の外の文字に
 読点があるもの（短く立つ句の並びは S9 の中点で書くので、見出しの読点は列挙にも要らない）。コードスパンの中の <h1>〜<h6>・<title>・
 HTML の見出しの中の <code>・閉じた HTML のコメント（行をまたぐものは行頭の <!-- で始まるものだけ）の中は見ない。半角の読点「､」・閉じない
 開き括弧の後ろの読点・URL の直後に空白なしで続く読点・属性が改行をまたぐ <h2>・引用の中の見出しと、箇条書きの中の # の見出しは拾わない（目で見る）。particle は、見出しでない行の、括弧の外に
@@ -1024,7 +1024,7 @@ def touten_hits(lines):
 # tech-write/references/style.md の S13 で、見出しを読点で 2 つの句に割る形と、リード文・キャッチコピーの「〜を、〜。」と、
 # 述語を省いて助詞で止める文を拾う弱シグナル。キーの名前 wo_comma_phrases は --baseline の互換のために変えない。
 # 拾う形は 3 つ（form に入れる）:
-#   heading  … 見出しの行（ATX の #・Setext・HTML の <h1>〜<h6> と <title>）の、括弧（引用符 “ ” を含む）・コード・URL の外の
+#   heading  … 見出しの行（ATX の #・Setext・HTML の <h1>〜<h6> と <title>・先頭の frontmatter の最上位の title: の値）の、括弧（引用符 “ ” を含む）・コード・URL の外の
 #              文字に読点がある。助詞で止めた見出しも列挙の読点の見出しもここに入る（短く立つ句の並びは S9 の中点）。HTML のコメントの中は見ない
 #   particle … 見出しでない行の、括弧の外に読点があり、句点・感嘆符の直前が格助詞で終わる、WO_PARTICLE_LIMIT 字以下の文
 #   line     … 行の全体が句点で終わる 1 文で、括弧の外の読点が「を、」の 1 つだけの、WO_LINE_LIMIT 字以下の行。箇条書きの項目と、
@@ -1045,6 +1045,9 @@ WO_LINE_LIMIT = 24
 WO_END = "。！!"
 WO_ATX = re.compile(r"^ {0,3}#{1,6}(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$")
 WO_HTML_HEADING = re.compile(r"<(h[1-6]|title)\b[^<>]*>(.*?)</\1\s*>", re.I)
+# 先頭の frontmatter の最上位（字下げなし）の title: の値と、値を囲む引用符
+WO_FRONTMATTER_TITLE = re.compile(r"^title:[ \t]*(.*?)[ \t]*$")
+WO_YAML_QUOTED = re.compile(r"""^(["'])(.*)\1$""")
 # 見出しの判定だけで数えない括弧。読点の多い文と共用の TOUTEN_OPEN・TOUTEN_CLOSE に、S9 の表の引用符 “ ” を足す
 # （TOUTEN_* に足すと、読点の多い文と本文の形の件数も動くので、見出しの判定だけで扱う）
 WO_HEADING_OPEN = TOUTEN_OPEN + "“"
@@ -1174,6 +1177,11 @@ def wo_comma_hits(lines, fences):
     for index, line in enumerate(lines):
         i = index + 1
         if fences[index] or tables[index] or TABLE_ROW.match(line) or is_quotish(line) or not line.strip():
+            continue
+        title = WO_FRONTMATTER_TITLE.match(line) if frontmatter_end and 0 < index < frontmatter_end else None
+        if title:
+            # 先頭の frontmatter の最上位の title: はページの題（<h1>・<title> になる）なので見出しとして見る
+            heading_hit(i, WO_YAML_QUOTED.sub(r"\2", title.group(1)))
             continue
         atx = WO_ATX.match(line)
         if atx:
